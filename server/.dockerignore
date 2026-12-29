@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log*
+.env
+.env.*
+!.env.example
+uploads
+storage
+tests
+coverage
+logs
+*.log
+.git
+.gitignore
+powershell.bat

@@ -1,0 +1,100 @@
+services:
+  # ========================================================
+  # MongoDB Database Service
+  # Note: Production workflows require a MongoDB replica set
+  # (e.g., MongoDB Atlas) for multi-document transactions.
+  # ========================================================
+  mongodb:
+    image: mongo:7.0
+    container_name: adhar-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: adhar
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - adhar-mongo-data:/data/db
+    networks:
+      - adhar-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ========================================================
+  # Adhar Generic Medicine Store Node.js / Express Backend API & Sockets
+  # ========================================================
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: adhar-server
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/adhar}
+      CLIENT_URL: ${CLIENT_URL:?Set CLIENT_URL to the HTTPS production frontend origin}
+      SERVER_URL: ${SERVER_URL:?Set SERVER_URL to the HTTPS production API origin}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the host environment before starting production containers}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      DELIVERY_ROUTING_URL: ${DELIVERY_ROUTING_URL:-}
+      DELIVERY_GEOCODING_URL: ${DELIVERY_GEOCODING_URL:-}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-900000}
+      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS:-500}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-Adhar Generic Medicine Store}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      # Base uploads directory; the server stores files in /prescriptions and /catalog beneath it
+      UPLOAD_DIR: /usr/src/app/uploads
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - adhar-uploads:/usr/src/app/uploads
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - adhar-network
+
+  # ========================================================
+  # Adhar Generic Medicine Store React Frontend & Nginx Reverse Proxy
+  # ========================================================
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: adhar-client
+    restart: unless-stopped
+    environment:
+      PORT: 80
+      BACKEND_URL: http://server:5000
+    ports:
+      - "80:80"
+    depends_on:
+      - server
+    networks:
+      - adhar-network
+
+# ========================================================
+# Persistent Volumes & Private Bridge Network
+# ========================================================
+volumes:
+  adhar-mongo-data:
+    name: adhar-mongo-data
+  adhar-uploads:
+    name: adhar-uploads
+
+networks:
+  adhar-network:
+    name: adhar-network
+    driver: bridge

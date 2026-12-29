@@ -1,0 +1,47 @@
+{
+  "name": "adhar-generic-medicine-store-server",
+  "version": "1.0.0",
+  "description": "Adhar Generic Medicine Store Online Pharmacy Platform API",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "start:demo": "node src/scripts/runDemoServer.js",
+    "dev": "nodemon src/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "bootstrap:admin": "node src/scripts/bootstrapAdmin.js",
+    "reset:users": "node src/scripts/resetUsers.js",
+    "sync:indexes": "node src/scripts/syncIndexes.js",
+    "update:admin": "node src/scripts/updateAdminAccount.js",
+    "migrate:adhar-store": "node src/scripts/migrateAdharStoreProfile.js",
+    "repair:dev-cod-payment": "node src/scripts/repairDevCodPayment.js",
+    "import:reference-catalogue": "node src/scripts/importReferenceCatalogue.js",
+    "audit:catalogue": "node src/scripts/auditMedicineCatalogue.js",
+    "audit:demo-catalogue": "node src/scripts/runDemoAudit.js",
+    "seed:demo-catalogue": "node src/scripts/runDemoSeed.js",
+    "seed:dev": "node --max-old-space-size=4096 src/scripts/seedDevData.js",
+    "repair:dev-catalogue": "node src/scripts/repairDevCatalogue.js",
+    "seed:stocks": "node src/scripts/populateAllMedicineStocks.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^6.10.0",
+    "nodemon": "^3.1.14",
+    "razorpay": "^2.9.5",
+    "socket.io": "^4.8.1",
+    "winston": "^3.17.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0",
+    "vitest": "^3.0.5"
+  }
+}
