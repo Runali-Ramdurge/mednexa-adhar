@@ -6,7 +6,7 @@ const redactSensitiveData = winston.format((info) => {
   const redact = (obj) => {
     if (!obj || typeof obj !== 'object') return obj;
     if (Array.isArray(obj)) return obj.map(redact);
-    
+
     const sanitized = {};
     for (const [key, value] of Object.entries(obj)) {
       if (SENSITIVE_KEYS.some((sensitive) => key.toLowerCase().includes(sensitive.toLowerCase()))) {
@@ -20,7 +20,12 @@ const redactSensitiveData = winston.format((info) => {
     return sanitized;
   };
 
-  return redact(info);
+  // Preserve Winston Symbol metadata (e.g., Symbol.for('level'), Symbol.for('splat'))
+  const redacted = redact(info);
+  for (const sym of Object.getOwnPropertySymbols(info)) {
+    redacted[sym] = info[sym];
+  }
+  return redacted;
 });
 
 export const logger = winston.createLogger({
